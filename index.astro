@@ -1,0 +1,99 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolFinder from '../../components/ToolFinder.astro';
+import PriceTag from '../../components/PriceTag.astro';
+
+const toolEntries = await getCollection('tools');
+const tools = toolEntries.map((t) => ({
+  slug: t.id,
+  name: t.data.name,
+  category: t.data.category,
+  indiaAvailability: t.data.indiaAvailability,
+  priceINR: t.data.priceINR,
+  summary: t.data.summary,
+  officialLink: t.data.officialLink,
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'AIHack.in AI Tool Directory',
+  itemListElement: toolEntries.map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: t.data.name,
+    url: t.data.officialLink,
+  })),
+};
+---
+
+<BaseLayout
+  title="AI Tool Directory — India availability & INR pricing"
+  description="A living directory of AI tools: whether each is available in India, what it costs in INR, and the category it fits. Built for students and early-career professionals."
+  jsonLd={jsonLd}
+>
+  <ToolFinder tools={tools} heading="The AI Tool Directory" />
+
+  <section class="section wrap">
+    <h2>Full directory</h2>
+    <ul class="directory-list">
+      {toolEntries.map((t) => (
+        <li id={t.id} class="entry">
+          {t.data.thumbnail && (
+            <img class="thumb" src={t.data.thumbnail} alt={t.data.thumbnail_alt ?? ''} width="56" height="56" loading="lazy" />
+          )}
+          <div class="entry-body">
+            <div class="entry-head">
+              <h3>{t.data.name}</h3>
+              <PriceTag availability={t.data.indiaAvailability} priceINR={t.data.priceINR} />
+            </div>
+            <p>{t.data.summary}</p>
+            <a class="official" href={t.data.officialLink} rel="nofollow noopener" target="_blank">
+              Official site ↗
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .directory-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .entry {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    scroll-margin-top: 5rem;
+  }
+  .thumb {
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+  .entry-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .entry-head h3 {
+    margin: 0;
+  }
+  .official {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent-2);
+    text-decoration: none;
+  }
+</style>

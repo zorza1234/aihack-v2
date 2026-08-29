@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aihack.in/sitemap-index.xml
+Sitemap: https://aihack.in/news-sitemap.xml

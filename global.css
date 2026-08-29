@@ -1,0 +1,248 @@
+/* ============================================================
+   AIHack.in — design tokens
+   "Signage / cheat-sheet" identity: Indian hand-painted shop-sign
+   and hoarding typography, crossed with a well-organized reference
+   tool. See build brief for the full rationale.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* --- Light theme (default) --- */
+  --ink: #14172b;
+  --paper: #fdfbf6;
+  --marigold: #ff9f1c;
+  --teal: #0b8a80;
+  --red: #e23e3e;
+  --slate: #5b6270;
+
+  --bg: var(--paper);
+  --surface: #f7f4ec; /* a hair softer than Paper — no pure-white cards */
+  --text: var(--ink);
+  --text-muted: var(--slate);
+  --border: #e3ddcd;
+  --accent: var(--marigold);
+  --accent-2: var(--teal);
+  --danger: var(--red);
+
+  --focus-ring: 0 0 0 3px rgba(255, 159, 28, 0.45);
+
+  --font-display: 'Archivo Black', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+
+  --shadow-stamp: 2px 3px 0 rgba(20, 23, 43, 0.14);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #14172b;
+  --surface: #1d2140;
+  --text: #f5f3ec;
+  --text-muted: #9ca3b8;
+  --border: #3a3f5c;
+  --accent: #ff9f1c; /* unchanged */
+  --accent-2: #16c4b5; /* brightened teal */
+  --danger: #ff6b6b; /* brightened red */
+  --shadow-stamp: 2px 3px 0 rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+/* ---------- Reset-ish base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------- Type scale ---------- */
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mono,
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Layout helpers ---------- */
+.wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.section {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.prose-page {
+  max-width: 68ch;
+}
+.prose-page ul {
+  padding-left: 1.2rem;
+}
+.prose-page a {
+  color: var(--accent-2);
+}
+
+.grid-cards {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* ---------- Focus & motion ---------- */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Signature element: the hand-stamped price-tag badge
+   Used on tool directory entries and inline in guide content.
+   ============================================================ */
+.price-tag {
+  --tag-color: var(--accent-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px dashed var(--tag-color);
+  border-radius: var(--radius-sm) var(--radius-md) var(--radius-md) var(--radius-sm);
+  padding: 0.35rem 0.75rem 0.35rem 1.1rem;
+  transform: rotate(-1.4deg);
+  box-shadow: var(--shadow-stamp);
+  animation: stamp-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.price-tag::before {
+  /* the punch-hole */
+  content: '';
+  position: absolute;
+  left: 0.32rem;
+  top: 50%;
+  translate: 0 -50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--tag-color);
+}
+
+.price-tag--available {
+  --tag-color: var(--accent-2);
+}
+.price-tag--limited {
+  --tag-color: var(--accent);
+}
+.price-tag--unavailable {
+  --tag-color: var(--danger);
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-1.4deg) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-1.4deg) scale(1);
+  }
+}
+
+/* Category stamp — small color-blocked label on cards */
+.category-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+[data-theme='dark'] .category-stamp {
+  color: var(--ink);
+  background: var(--text);
+}

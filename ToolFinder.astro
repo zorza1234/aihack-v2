@@ -1,0 +1,189 @@
+---
+import PriceTag from './PriceTag.astro';
+
+interface ToolItem {
+  slug: string;
+  name: string;
+  category: string;
+  indiaAvailability: 'available' | 'available-limited' | 'waitlist' | 'not-available';
+  priceINR: string;
+  summary: string;
+  officialLink: string;
+}
+
+interface Props {
+  tools: ToolItem[];
+  heading?: string;
+}
+
+const { tools, heading = 'Find an AI tool you can actually use in India' } = Astro.props;
+
+const categories = [...new Set(tools.map((t) => t.category))].sort();
+
+const categoryLabels: Record<string, string> = {
+  'chat-assistant': 'Chat assistant',
+  coding: 'Coding',
+  writing: 'Writing',
+  'image-video': 'Image & video',
+  productivity: 'Productivity',
+  'vernacular-indic': 'Vernacular / Indic',
+  'exam-study': 'Exam & study',
+};
+---
+
+<section class="tool-finder" aria-label="AI tool finder">
+  <div class="wrap">
+    <p class="eyebrow">The AIHack.in Tool Finder</p>
+    <h1>{heading}</h1>
+
+    <div class="controls">
+      <input
+        type="search"
+        id="tf-search"
+        placeholder="Search by tool name — e.g. ChatGPT, Sarvam AI"
+        aria-label="Search AI tools"
+      />
+      <select id="tf-category" aria-label="Filter by category">
+        <option value="">All categories</option>
+        {categories.map((c) => <option value={c}>{categoryLabels[c] ?? c}</option>)}
+      </select>
+      <select id="tf-availability" aria-label="Filter by India availability">
+        <option value="">Any availability</option>
+        <option value="available">Available in India</option>
+        <option value="available-limited">Limited availability</option>
+        <option value="waitlist">Waitlist</option>
+        <option value="not-available">Not available</option>
+      </select>
+    </div>
+
+    <ul id="tf-results" class="results">
+      {tools.map((t) => (
+        <li class="result" data-name={t.name.toLowerCase()} data-category={t.category} data-availability={t.indiaAvailability}>
+          <a href={`/tools#${t.slug}`}>
+            <div class="result-head">
+              <h3>{t.name}</h3>
+              <PriceTag availability={t.indiaAvailability} priceINR={t.priceINR} />
+            </div>
+            <p>{t.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p id="tf-empty" class="empty" hidden>No tools match those filters yet — try clearing one.</p>
+    <a class="see-all" href="/tools">See the full Tool Directory →</a>
+  </div>
+</section>
+
+<style>
+  .tool-finder {
+    padding-block: clamp(2rem, 6vw, 3.5rem) 1rem;
+    background: linear-gradient(180deg, var(--surface), var(--bg) 70%);
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    max-width: 18ch;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.5rem 0 1.25rem;
+  }
+  .controls input,
+  .controls select {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .controls input {
+    flex: 1 1 260px;
+  }
+  .results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+  .result {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+  }
+  .result a {
+    display: block;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .result-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .result-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .result p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+  .empty {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+  .see-all {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent-2);
+    text-decoration: none;
+  }
+  .see-all:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var search = document.getElementById('tf-search');
+    var category = document.getElementById('tf-category');
+    var availability = document.getElementById('tf-availability');
+    var items = Array.prototype.slice.call(document.querySelectorAll('#tf-results .result'));
+    var empty = document.getElementById('tf-empty');
+
+    function applyFilters() {
+      var q = search.value.trim().toLowerCase();
+      var cat = category.value;
+      var avail = availability.value;
+      var visible = 0;
+
+      items.forEach(function (li) {
+        var matchesQ = !q || li.dataset.name.indexOf(q) !== -1;
+        var matchesCat = !cat || li.dataset.category === cat;
+        var matchesAvail = !avail || li.dataset.availability === avail;
+        var show = matchesQ && matchesCat && matchesAvail;
+        li.hidden = !show;
+        if (show) visible++;
+      });
+
+      empty.hidden = visible !== 0;
+    }
+
+    search.addEventListener('input', applyFilters);
+    category.addEventListener('change', applyFilters);
+    availability.addEventListener('change', applyFilters);
+  })();
+</script>
