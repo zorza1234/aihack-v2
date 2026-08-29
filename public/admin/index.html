@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIHack.in Content</title>
+    <!--
+      Point Decap at the config explicitly with an absolute path. Without
+      this, if the page is ever loaded as "/admin" (no trailing slash)
+      instead of "/admin/", the browser resolves the default relative
+      "config.yml" fetch against the wrong base and you get a 404 even
+      though the file exists at public/admin/config.yml.
+    -->
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+  </head>
+  <body>
+    <!-- Include the Decap CMS script -->
+    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  </body>
+</html>

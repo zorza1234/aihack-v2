@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolFinder from '../components/ToolFinder.astro';
+import WhatsNewStrip from '../components/WhatsNewStrip.astro';
+import GuideCard from '../components/GuideCard.astro';
+
+const tools = (await getCollection('tools')).map((t) => ({
+  slug: t.id,
+  name: t.data.name,
+  category: t.data.category,
+  indiaAvailability: t.data.indiaAvailability,
+  priceINR: t.data.priceINR,
+  summary: t.data.summary,
+  officialLink: t.data.officialLink,
+}));
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout
+  title="AI tools that actually work in India"
+  description="Practical, India-first guides to AI tools: availability, INR pricing, and how to get real work done — for students and early-career professionals."
+>
+  <ToolFinder tools={tools} />
+  <WhatsNewStrip />
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Guides &amp; explainers</h2>
+      <div class="grid-cards">
+        {posts.map((post) => (
+          <GuideCard
+            slug={post.id}
+            title={post.data.title}
+            description={post.data.description}
+            category={post.data.category}
+            pubDate={post.data.pubDate}
+            coverImage={post.data.cover_image}
+            coverImageAlt={post.data.cover_image_alt}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

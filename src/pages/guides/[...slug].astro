@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import GuideCard from '../../components/GuideCard.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const related = allPosts
+  .filter((p) => p.id !== post.id && p.data.category === post.data.category)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  author={post.data.author}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  category={post.data.category}
+  coverImage={post.data.cover_image}
+  coverImageAlt={post.data.cover_image_alt}
+>
+  <Content />
+</ArticleLayout>
+
+{related.length > 0 && (
+  <section class="section wrap related">
+    <h2>Related guides</h2>
+    <div class="grid-cards">
+      {related.map((p) => (
+        <GuideCard
+          slug={p.id}
+          title={p.data.title}
+          description={p.data.description}
+          category={p.data.category}
+          pubDate={p.data.pubDate}
+          coverImage={p.data.cover_image}
+          coverImageAlt={p.data.cover_image_alt}
+        />
+      ))}
+    </div>
+  </section>
+)}

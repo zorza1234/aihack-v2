@@ -1,0 +1,132 @@
+---
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+
+const slots: { key: 'trending' | 'today' | 'new-in-india' | 'best-value'; label: string }[] = [
+  { key: 'trending', label: 'Trending' },
+  { key: 'today', label: 'Today' },
+  { key: 'new-in-india', label: 'New in India' },
+  { key: 'best-value', label: 'Best value' },
+];
+
+const rows = slots
+  .map((slot) => {
+    const matches = allPosts
+      .filter((p) => p.data.spotlight === slot.key)
+      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    return matches.length ? { ...slot, post: matches[0] } : null;
+  })
+  .filter((r): r is NonNullable<typeof r> => r !== null);
+
+function relativeTime(date: Date) {
+  const diffMs = Date.now() - date.valueOf();
+  const hours = Math.round(diffMs / 3_600_000);
+  if (hours < 1) return 'just now';
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  return `${days}d ago`;
+}
+---
+
+{rows.length > 0 && (
+  <section class="whats-new" aria-label="What's new">
+    <div class="wrap">
+      <p class="eyebrow">What's new</p>
+      <ul class="rows">
+        {rows.map((row) => (
+          <li class="row">
+            <span class={`stamp stamp--${row.key}`}>{row.label}</span>
+            <a href={`/guides/${row.post.id}`} class="headline">{row.post.data.title}</a>
+            <span class="dek">{row.post.data.description}</span>
+            <time class="when" datetime={row.post.data.pubDate.toISOString()}>
+              {relativeTime(row.post.data.pubDate)}
+            </time>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .whats-new {
+    border-bottom: 1px solid var(--border);
+    padding-block: 1.25rem;
+  }
+  .rows {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 0.4rem 0.75rem;
+    padding-block: 0.6rem;
+    border-top: 1px dashed var(--border);
+  }
+  .row:first-child {
+    border-top: none;
+  }
+  .stamp {
+    grid-row: 1 / 3;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--paper);
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    transform: rotate(-2deg);
+  }
+  .stamp--trending {
+    background: var(--danger);
+  }
+  .stamp--today {
+    background: var(--ink);
+  }
+  [data-theme='dark'] .stamp--today {
+    background: var(--text);
+    color: var(--ink);
+  }
+  .stamp--new-in-india {
+    background: var(--accent-2);
+  }
+  .stamp--best-value {
+    background: var(--accent);
+    color: var(--ink);
+  }
+  .headline {
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .headline:hover {
+    text-decoration: underline;
+  }
+  .dek {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .when {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: auto 1fr;
+    }
+    .when {
+      grid-column: 2;
+    }
+  }
+</style>

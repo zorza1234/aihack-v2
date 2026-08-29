@@ -1,0 +1,94 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import CategoryStamp from '../components/CategoryStamp.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  author: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  category: string;
+  coverImage?: string;
+  coverImageAlt?: string;
+}
+
+const { title, description, author, pubDate, updatedDate, category, coverImage, coverImageAlt } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: title,
+  description,
+  author: { '@type': 'Person', name: author },
+  publisher: {
+    '@type': 'Organization',
+    name: 'AIHack.in',
+    logo: { '@type': 'ImageObject', url: new URL('/favicon.svg', Astro.site).toString() },
+  },
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  mainEntityOfPage: canonicalURL.toString(),
+  ...(coverImage ? { image: [new URL(coverImage, Astro.site).toString()] } : {}),
+};
+---
+
+<BaseLayout title={title} description={description} ogImage={coverImage} jsonLd={jsonLd}>
+  <article class="section wrap article">
+    <header class="article-head">
+      <CategoryStamp category={category} />
+      <h1>{title}</h1>
+      <p class="byline">
+        By <span class="author">{author}</span> ·{' '}
+        <time datetime={pubDate.toISOString()}>
+          {pubDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </time>
+        {updatedDate && (
+          <>
+            {' '}· Updated {updatedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </>
+        )}
+      </p>
+      {coverImage && <img class="cover" src={coverImage} alt={coverImageAlt ?? ''} width="900" height="500" />}
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-head h1 {
+    margin-top: 0.5rem;
+  }
+  .byline {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .cover {
+    width: 100%;
+    border-radius: var(--radius-md);
+    margin-top: 1rem;
+    object-fit: cover;
+  }
+  .prose {
+    max-width: 68ch;
+    margin-top: 1.5rem;
+  }
+  .prose :global(h2) {
+    margin-top: 2rem;
+  }
+  .prose :global(a) {
+    color: var(--accent-2);
+  }
+  .prose :global(pre) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    overflow-x: auto;
+  }
+</style>

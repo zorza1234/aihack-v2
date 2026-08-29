@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import CategoryStamp from './CategoryStamp.astro';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  pubDate: Date;
+  coverImage?: string;
+  coverImageAlt?: string;
+}
+
+const { slug, title, description, category, pubDate, coverImage, coverImageAlt } = Astro.props;
+---
+
+<a class="guide-card" href={`/guides/${slug}`}>
+  {coverImage && (
+    <img class="cover" src={coverImage} alt={coverImageAlt ?? ''} loading="lazy" width="400" height="220" />
+  )}
+  <div class="body">
+    <CategoryStamp category={category} />
+    <h3>{title}</h3>
+    <p>{description}</p>
+    <time datetime={pubDate.toISOString()}>
+      {pubDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+    </time>
+  </div>
+</a>
+
+<style>
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .guide-card:hover,
+  .guide-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-stamp);
+  }
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .body {
+    padding: 1rem 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .body h3 {
+    margin: 0;
+  }
+  .body p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+  .body time {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+interface Props {
+  availability: 'available' | 'available-limited' | 'waitlist' | 'not-available';
+  priceINR: string;
+}
+const { availability, priceINR } = Astro.props;
+
+const labels: Record<Props['availability'], string> = {
+  available: 'Available in India',
+  'available-limited': 'Limited availability',
+  waitlist: 'Waitlist in India',
+  'not-available': 'Not available in India',
+};
+
+const styleClass =
+  availability === 'available'
+    ? 'price-tag--available'
+    : availability === 'not-available'
+      ? 'price-tag--unavailable'
+      : 'price-tag--limited';
+---
+
+<span class:list={['price-tag', styleClass]}>
+  {labels[availability]} · {priceINR}
+</span>

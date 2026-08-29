@@ -1,0 +1,100 @@
+# Decap CMS config for AIHack.in
+#
+# Backend: git-gateway works out of the box on Netlify (enable Identity +
+# Git Gateway in the Netlify dashboard, invite your editors as users).
+# On Cloudflare Pages, swap the `backend` block below for the `github`
+# backend with an OAuth app instead — see:
+# https://decapcms.org/docs/backends-overview/
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: 'public/images/uploads'
+public_folder: '/images/uploads'
+
+publish_mode: editorial_workflow
+
+collections:
+  - name: 'posts'
+    label: 'Guides'
+    folder: 'src/content/posts'
+    create: true
+    slug: '{{slug}}'
+    extension: 'md'
+    format: 'frontmatter'
+    fields:
+      - { label: 'Title', name: 'title', widget: 'string' }
+      - { label: 'Description (for SEO + cards)', name: 'description', widget: 'text' }
+      - { label: 'Publish date', name: 'pubDate', widget: 'datetime' }
+      - { label: 'Updated date', name: 'updatedDate', widget: 'datetime', required: false }
+      - { label: 'Author', name: 'author', widget: 'string', default: 'AIHack.in Staff' }
+      - label: 'Content pillar'
+        name: 'category'
+        widget: 'select'
+        options:
+          - { label: 'Availability & Pricing', value: 'availability-pricing' }
+          - { label: 'Practical Guide', value: 'practical-guides' }
+          - { label: 'Vernacular AI', value: 'vernacular-ai' }
+          - { label: 'Tool Comparison', value: 'tool-comparisons' }
+      - { label: 'Tags', name: 'tags', widget: 'list', required: false }
+      - label: "Homepage 'What's New' slot"
+        name: 'spotlight'
+        widget: 'select'
+        default: 'none'
+        hint: "Only one live post per slot is shown — the newest tagged post wins. Set back to 'None' to remove it from the strip."
+        options:
+          - { label: 'None', value: 'none' }
+          - { label: 'Trending', value: 'trending' }
+          - { label: 'Today', value: 'today' }
+          - { label: 'New in India', value: 'new-in-india' }
+          - { label: 'Best value', value: 'best-value' }
+      - label: 'Cover image'
+        name: 'cover_image'
+        widget: 'image'
+        required: false
+      - label: 'Cover image alt text'
+        name: 'cover_image_alt'
+        widget: 'string'
+        required: false
+        hint: 'Required if a cover image is set — describe the image for screen readers and SEO.'
+      - { label: 'Draft', name: 'draft', widget: 'boolean', default: true }
+      - { label: 'Body', name: 'body', widget: 'markdown' }
+
+  - name: 'tools'
+    label: 'Tool Directory'
+    folder: 'src/content/tools'
+    create: true
+    slug: '{{slug}}'
+    extension: 'md'
+    format: 'frontmatter'
+    fields:
+      - { label: 'Tool name', name: 'name', widget: 'string' }
+      - label: 'Category'
+        name: 'category'
+        widget: 'select'
+        options:
+          - { label: 'Chat assistant', value: 'chat-assistant' }
+          - { label: 'Coding', value: 'coding' }
+          - { label: 'Writing', value: 'writing' }
+          - { label: 'Image & video', value: 'image-video' }
+          - { label: 'Productivity', value: 'productivity' }
+          - { label: 'Vernacular / Indic', value: 'vernacular-indic' }
+          - { label: 'Exam & study', value: 'exam-study' }
+      - label: 'India availability'
+        name: 'indiaAvailability'
+        widget: 'select'
+        options:
+          - { label: 'Available in India', value: 'available' }
+          - { label: 'Available (limited)', value: 'available-limited' }
+          - { label: 'Waitlist in India', value: 'waitlist' }
+          - { label: 'Not available in India', value: 'not-available' }
+      - { label: 'Price (INR)', name: 'priceINR', widget: 'string', hint: 'e.g. "Free", "₹1,999/mo"' }
+      - { label: 'Official link', name: 'officialLink', widget: 'string' }
+      - { label: 'Thumbnail (logo/screenshot)', name: 'thumbnail', widget: 'image', required: false }
+      - label: 'Thumbnail alt text'
+        name: 'thumbnail_alt'
+        widget: 'string'
+        required: false
+        hint: 'Required if a thumbnail is set.'
+      - { label: 'One-line summary', name: 'summary', widget: 'text' }
+      - { label: 'Featured', name: 'featured', widget: 'boolean', default: false }

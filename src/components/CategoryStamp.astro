@@ -1,0 +1,15 @@
+---
+interface Props {
+  category: string;
+}
+const { category } = Astro.props;
+
+const labels: Record<string, string> = {
+  'availability-pricing': 'Availability & Pricing',
+  'practical-guides': 'Practical Guide',
+  'vernacular-ai': 'Vernacular AI',
+  'tool-comparisons': 'Comparison',
+};
+---
+
+<span class="category-stamp">{labels[category] ?? category}</span>

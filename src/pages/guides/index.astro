@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideCard from '../../components/GuideCard.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Guides"
+  description="Practical AI guides for Indian students and early-career professionals: exam prep, resumes, coding, freelancing, and vernacular AI explained."
+>
+  <div class="section wrap">
+    <p class="eyebrow">All guides</p>
+    <h1>Guides &amp; explainers</h1>
+    <div class="grid-cards">
+      {posts.map((post) => (
+        <GuideCard
+          slug={post.id}
+          title={post.data.title}
+          description={post.data.description}
+          category={post.data.category}
+          pubDate={post.data.pubDate}
+          coverImage={post.data.cover_image}
+          coverImageAlt={post.data.cover_image_alt}
+        />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

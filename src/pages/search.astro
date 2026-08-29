@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search AIHack.in guides and the AI tool directory.">
+  <div class="section wrap">
+    <p class="eyebrow">Search</p>
+    <h1>Search AIHack.in</h1>
+    <div id="search"></div>
+  </div>
+</BaseLayout>
+
+<!--
+  Pagefind generates its UI assets into dist/_pagefind at build time
+  (see the "build" script in package.json). They don't exist in dev
+  mode — this page only works after `npm run build && npm run preview`.
+-->
+<link href="/_pagefind/pagefind-ui.css" rel="stylesheet" />
+<script src="/_pagefind/pagefind-ui.js" is:inline></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', function () {
+    if (window.PagefindUI) {
+      new window.PagefindUI({ element: '#search', showSubResults: true });
+    }
+  });
+</script>
